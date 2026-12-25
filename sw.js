@@ -1,12 +1,14 @@
 /* 圣诞树 PWA —— 离线缓存
- * 目标：首次联网加载完成后，断网也能完整打开（含手势模型与音乐）。
- * 策略：安装时全量预缓存；运行时 cache-first，miss 再回网络。
+ * 目标：首次联网加载完成后，断网也能完整打开。
+ * 策略：安装时只预缓存"首屏必需"的小文件（快速 active）；
+ *      手势模型与音乐等大件改为运行时缓存 —— 用过一次就进缓存，之后断网可用。
  */
 'use strict';
 
-var VERSION = 'xmas-v2';
+var VERSION = 'xmas-v3';
 var CORE = './index.html';
 
+// 首屏必需（合计约 1MB）：装完立刻 active，用户几秒内看到树
 var ASSETS = [
   './index.html',
   './manifest.webmanifest',
@@ -15,7 +17,12 @@ var ASSETS = [
   './icon.png',
   './apple-touch-icon.png',
   './assets/hand/hand-worker.js',
-  './assets/hand/vision_bundle.mjs',
+  './assets/hand/vision_bundle.mjs'
+];
+
+// 大件（约 25MB）：不预缓存，首次实际用到时由 fetch 处理器自动落缓存
+// 保留清单便于排查与页面侧预热
+var DEFERRED = [
   './assets/hand/gesture_recognizer.task',
   './assets/hand/wasm/vision_wasm_internal.js',
   './assets/hand/wasm/vision_wasm_internal.wasm',
@@ -33,8 +40,6 @@ var ASSETS = [
 self.addEventListener('install', function (e) {
   e.waitUntil((async function () {
     var cache = await caches.open(VERSION);
-    // 逐个缓存：单个资源失败（比如临时 404）不应该让整次安装失败，
-    // 但要留下记录，便于排查"为什么断网缺东西"。
     var failed = [];
     for (var i = 0; i < ASSETS.length; i++) {
       var url = ASSETS[i];
