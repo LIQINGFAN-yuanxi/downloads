@@ -44,7 +44,7 @@ self.addEventListener('install', function (e) {
     for (var i = 0; i < ASSETS.length; i++) {
       var url = ASSETS[i];
       try {
-        var resp = await fetch(url, { cache: 'reload' });
+        var resp = await fetch(url, { cache: 'default' });
         if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 'none'));
         await cache.put(url, resp);
       } catch (err) {
