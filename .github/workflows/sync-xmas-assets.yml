@@ -1,0 +1,71 @@
+name: sync-xmas-assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-xmas-assets.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 落位文件
+        run: |
+          set -euo pipefail
+          mkdir -p assets/audio
+          mkdir -p christmas-tree/pc
+          mkdir -p christmas-tree/android/assets/webroot
+          mkdir -p christmas-tree/android/src/com/xmas/tree
+          mkdir -p christmas-tree/android/res/mipmap-hdpi
+          mkdir -p christmas-tree/android/res/mipmap-xhdpi
+          mkdir -p christmas-tree/android/res/mipmap-xxhdpi
+          mkdir -p christmas-tree/android/res/mipmap-xxxhdpi
+
+          curl -fsSL -o index.html "https://aka.doubaocdn.com/s/RcuzslATgh"
+          curl -fsSL -o sw.js "https://aka.doubaocdn.com/s/SY3u49riU8"
+          curl -fsSL -o README.md "https://aka.doubaocdn.com/s/KLmNXMa1eZ"
+
+          curl -fsSL -o assets/audio/01_piano.mp3 "https://aka.doubaocdn.com/s/WDGeksHYdY"
+          curl -fsSL -o assets/audio/02_musicbox.mp3 "https://aka.doubaocdn.com/s/mdzcAWcRQl"
+          curl -fsSL -o assets/audio/03_jazz.mp3 "https://aka.doubaocdn.com/s/PSjMmYRDdq"
+          curl -fsSL -o assets/audio/04_waltz.mp3 "https://aka.doubaocdn.com/s/QFUQFJZ1fQ"
+          curl -fsSL -o assets/audio/05_silentnight.mp3 "https://aka.doubaocdn.com/s/DVimgBWPUn"
+          curl -fsSL -o assets/audio/06_jingle.mp3 "https://aka.doubaocdn.com/s/5HMYwKcURt"
+
+          curl -fsSL -o christmas-tree/pc/index.html "https://aka.doubaocdn.com/s/jtJZwAzs0G"
+
+          curl -fsSL -o christmas-tree/android/assets/webroot/index.html "https://aka.doubaocdn.com/s/AfFLVSYs8s"
+          curl -fsSL -o christmas-tree/android/assets/webroot/icon.png "https://aka.doubaocdn.com/s/HuKk2CSUyR"
+          curl -fsSL -o christmas-tree/android/src/com/xmas/tree/MainActivity.java "https://aka.doubaocdn.com/s/0lhjKAO4a1"
+          curl -fsSL -o christmas-tree/android/AndroidManifest.xml "https://aka.doubaocdn.com/s/xsrwxj5kfz"
+          curl -fsSL -o christmas-tree/android/build.ps1 "https://aka.doubaocdn.com/s/v8AD21rJfE"
+          curl -fsSL -o christmas-tree/android/build_ascii.ps1 "https://aka.doubaocdn.com/s/HP2YK7ny6i"
+          curl -fsSL -o christmas-tree/android/README.md "https://aka.doubaocdn.com/s/0GoRBCarMd"
+
+          curl -fsSL -o christmas-tree/android/res/mipmap-hdpi/ic_launcher.png "https://aka.doubaocdn.com/s/Nz7fPIkJzj"
+          curl -fsSL -o christmas-tree/android/res/mipmap-xhdpi/ic_launcher.png "https://aka.doubaocdn.com/s/jeYJEuyiMU"
+          curl -fsSL -o christmas-tree/android/res/mipmap-xxhdpi/ic_launcher.png "https://aka.doubaocdn.com/s/LsHJhX8Wr3"
+          curl -fsSL -o christmas-tree/android/res/mipmap-xxxhdpi/ic_launcher.png "https://aka.doubaocdn.com/s/LFuCT2TPaT"
+
+      - name: 校验体积
+        run: |
+          set -euo pipefail
+          stat -c '%s %n' index.html sw.js README.md assets/audio/*.mp3 christmas-tree/pc/index.html christmas-tree/android/assets/webroot/index.html
+
+      - name: 删除受限旧文件并提交
+        run: |
+          set -euo pipefail
+          git config user.name "xmas-sync-bot"
+          git config user.email "xmas-sync-bot@users.noreply.github.com"
+          git rm -f --ignore-unmatch assets/audio/07_merry_lawrence.mp3 || true
+          git rm -rf --ignore-unmatch -- '预检截图' || true
+          git rm -f .github/workflows/sync-xmas-assets.yml
+          git add -A
+          git commit -m "feat: 开源版素材替换（重制内嵌图 / CC BY 音乐 / 三端源码）[skip ci]" || echo "no changes"
+          git push
