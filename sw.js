@@ -5,7 +5,7 @@
  */
 'use strict';
 
-var VERSION = 'xmas-v3';
+var VERSION = 'xmas-v4';
 var CORE = './index.html';
 
 // 首屏必需（合计约 1MB）：装完立刻 active，用户几秒内看到树
@@ -33,8 +33,7 @@ var DEFERRED = [
   './assets/audio/03_jazz.mp3',
   './assets/audio/04_waltz.mp3',
   './assets/audio/05_silentnight.mp3',
-  './assets/audio/06_jingle.mp3',
-  './assets/audio/07_merry_lawrence.mp3'
+  './assets/audio/06_jingle.mp3'
 ];
 
 self.addEventListener('install', function (e) {
